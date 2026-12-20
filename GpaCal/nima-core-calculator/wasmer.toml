@@ -1,0 +1,76 @@
+# =============================================================================
+# wasmer.toml — ANY GPA Core Wasmer Edge Deployment Manifest
+# =============================================================================
+# Prepare this file before running `wasmer deploy`.
+# Replace placeholder values (YOUR_WASMER_USERNAME, YOUR_DOMAIN, etc.)
+# before deploying to production.
+
+[package]
+name = "any-gpa-core"
+version = "2.0.0"
+description = "AI-Powered Global GPA Calculation Engine"
+author = "Nimna Official <sandanimne@example.com>"
+entry = "src/index.php"
+
+[build]
+# Wasmer will compile PHP to WASI/WebAssembly for Edge execution.
+command = "echo 'PHP-WASM build via Wasmer Edge runtime'"
+runtime = "php"
+runtime_version = "8.2"
+
+[deploy]
+# Production URL (update after first deploy)
+url = "https://any-gpa-core.wasmer.app"
+# Port the Wasmer Edge container listens on
+port = 8080
+host = "0.0.0.0"
+
+# =============================================================================
+# Outbound network capabilities
+# =============================================================================
+# The PHP backend needs outbound HTTPS to:
+#   1. External MySQL (Supabase / FreeDB / PlanetScale / etc.)
+#   2. Google Gemini Generative AI API
+#   3. Web3Forms contact API
+[network]
+outbound = [
+  "https://generativelanguage.googleapis.com",
+  "https://api.web3forms.com",
+  # Add your external MySQL host here, e.g.:
+  # "https://your-db.supabase.co",
+  # "tcp://your-db-host:3306",
+]
+
+# =============================================================================
+# Environment variables (set via `wasmer secrets set <KEY> <VALUE>`)
+# =============================================================================
+# These are injected at deploy time and read by db.php / config.php via getenv().
+[env]
+# Database (REQUIRED — set these before deploying)
+DB_HOST = "REPLACE_WITH_YOUR_MYSQL_HOST"
+DB_PORT = "3306"
+DB_NAME = "any_gpa_core"
+DB_USER = "REPLACE_WITH_YOUR_DB_USER"
+DB_PASS = "REPLACE_WITH_YOUR_DB_PASS"
+
+# Application environment
+APP_ENV = "production"
+
+# Gemini AI keys — set up to 5 for failover rotation
+# `wasmer secrets set GEMINI_API_KEY_1 "your_key"`
+GEMINI_API_KEY_1 = "ADD_YOUR_GEMINI_KEY_1"
+GEMINI_API_KEY_2 = "ADD_YOUR_GEMINI_KEY_2"
+GEMINI_API_KEY_3 = "ADD_YOUR_GEMINI_KEY_3"
+GEMINI_API_KEY_4 = "ADD_YOUR_GEMINI_KEY_4"
+GEMINI_API_KEY_5 = "ADD_YOUR_GEMINI_KEY_5"
+
+# Admin master password hash
+# Generate with: password_hash('your_secure_password', PASSWORD_DEFAULT)
+ADMIN_PASSWORD_HASH = "REPLACE_WITH_BCRYPT_HASH"
+
+# Web3Forms public access key (contact form)
+WEB3FORMS_ACCESS_KEY = "REPLACE_WITH_YOUR_WEB3FORMS_KEY"
+
+# CORS allowed origin (production domain)
+# Update this to your actual Wasmer deployment URL
+CORS_ORIGIN = "https://any-gpa-core.wasmer.app"
